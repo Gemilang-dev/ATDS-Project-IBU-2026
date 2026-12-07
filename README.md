@@ -14,25 +14,24 @@ Interactive **Work Project Tracker** built for the **Advanced Topics in Data Sci
 - **Interactive "Pick Random for Me" Spin Wheel**:
   - Physics-based SVG Spin Wheel populated with remaining unassigned tasks in `Log Task`.
   - Automatically renders the winning task's complete CRISP-DM job description, step-by-step execution guide, and expected deliverables before confirming assignment.
-- **Local Persistence**: All drag-and-drop assignments, spin wheel picks, and task statuses persist in `localStorage`, with a **Reset Demo Data** button in the header and footer.
+- **Real-Time Team Sync (Same-Origin Express + PostgreSQL + SSE)**:
+  - All task assignments, spin wheel picks, and status updates are persisted in **PostgreSQL** and broadcast in real time via Server-Sent Events (`/api/events`) so all group members see updates instantly with zero CORS configuration.
 
-## Tech Stack
+## Deploy on Render (1-Click Blueprint)
 
-- React 19 + TypeScript + Vite
-- Tailwind CSS v4 (Light-mode editorial theme)
-- Framer Motion
-- `@dnd-kit/core`
-- Lucide React
+1. Go to [render.com](https://render.com) → **New +** → **Blueprint**.
+2. Connect this GitHub repository (`Gemilang-dev/ATDS-Project-IBU-2026`).
+3. Render automatically reads `render.yaml` and provisions:
+   - **PostgreSQL Database** (`atds-project-db`, Free plan)
+   - **Node Web Service** (`atds-project-ibu-2026`, Free plan) with `DATABASE_URL` automatically connected.
+4. Click **Apply** and share the generated URL with your team!
 
-## Local Development & Deployment
+## Local Development
 
 ```bash
 npm install
-npm run dev
-```
-
-Build for production (ready for Vercel, Netlify, or Cloudflare Pages):
-
-```bash
 npm run build
+npm start
 ```
+
+Open `http://localhost:3001` (runs both the frontend and live sync API on the same origin; falls back to in-memory store automatically when `DATABASE_URL` is not set).

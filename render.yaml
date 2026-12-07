@@ -1,0 +1,21 @@
+databases:
+  - name: atds-project-db
+    plan: free
+    databaseName: atds_tracker
+    user: atds_user
+
+services:
+  - type: web
+    name: atds-project-ibu-2026
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: atds-project-db
+          property: connectionString

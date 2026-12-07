@@ -9,6 +9,7 @@ interface NavbarProps {
   onSelectTab: (tab: NavTab) => void;
   tasks: Task[];
   onResetDemo: () => void;
+  syncStatus: 'connecting' | 'live' | 'local';
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; shortLabel: string }[] = [
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectTab,
   tasks,
   onResetDemo,
+  syncStatus,
 }) => {
   const totalTasks = tasks.length;
   const doneTasks = tasks.filter((t) => t.status === 'done').length;
@@ -116,8 +118,36 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Controls */}
         <div className="order-2 flex items-center gap-2.5 sm:order-3">
+          <div
+            title={
+              syncStatus === 'live'
+                ? 'Connected to shared PostgreSQL database — changes sync live across all team members'
+                : syncStatus === 'connecting'
+                ? 'Connecting to shared server...'
+                : 'Running in browser-only localStorage mode'
+            }
+            className="hidden items-center gap-1.5 rounded-full border border-[#D9D2C5] bg-[#FFFDF9] px-2.5 py-1.5 lg:flex"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                syncStatus === 'live'
+                  ? 'animate-pulse bg-[#1F6E4A]'
+                  : syncStatus === 'connecting'
+                  ? 'bg-[#B45309]'
+                  : 'bg-[#767D86]'
+              }`}
+            />
+            <span className="font-mono-code text-[11px] font-semibold text-[#14191F]">
+              {syncStatus === 'live'
+                ? 'Live Sync'
+                : syncStatus === 'connecting'
+                ? 'Syncing...'
+                : 'Local Mode'}
+            </span>
+          </div>
+
           <div className="hidden items-center gap-2 rounded-full border border-[#D9D2C5] bg-[#FFFDF9] px-3 py-1.5 md:flex">
-            <span className="h-2 w-2 rounded-full bg-[#1F6E4A]" />
+            <span className="h-2 w-2 rounded-full bg-[#1B4DFF]" />
             <span className="font-mono-code text-xs font-semibold text-[#14191F]">
               {doneTasks}/{totalTasks}
             </span>

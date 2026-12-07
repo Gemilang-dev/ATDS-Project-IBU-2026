@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { MemberId, NavTab, Task, TaskStatus, TeamMember, WeekId } from './types';
@@ -11,7 +11,13 @@ import { TaskDetailModal } from './components/TaskDetailModal';
 
 const STORAGE_KEY = 'atds_ibu_2026_tracker_tasks_v1';
 
-function loadInitialTasks(): Task[] {
+interface ServerTaskState {
+  taskId: string;
+  assignee: MemberId | null;
+  status: TaskStatus;
+}
+
+function loadLocalTasks(): Task[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_TASKS;
@@ -25,13 +31,41 @@ function loadInitialTasks(): Task[] {
   }
 }
 
+function mergeServerStates(states: ServerTaskState[]): Task[] {
+  const byId = new Map(states.map((s) => [s.taskId, s]));
+  return INITIAL_TASKS.map((baseTask) => {
+    const remote = byId.get(baseTask.id);
+    if (remote) {
+      return {
+        ...baseTask,
+        assignee: remote.assignee,
+        status: remote.status,
+      };
+    }
+    return {
+      ...baseTask,
+      assignee: null,
+      status: 'todo',
+    };
+  });
+}
+
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
-  const [tasks, setTasks] = useState<Task[]>(loadInitialTasks);
+  const [tasks, setTasks] = useState<Task[]>(loadLocalTasks);
+  const [syncStatus, setSyncStatus] = useState<'connecting' | 'live' | 'local'>('connecting');
   const [spinMember, setSpinMember] = useState<TeamMember | null>(null);
   const [inspectedTask, setInspectedTask] = useState<Task | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((curr) => (curr === msg ? null : curr));
+    }, 2800);
+  }, []);
+
+  // Keep localStorage mirrored as instant cache / fallback
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
@@ -40,12 +74,87 @@ export const App: React.FC = () => {
     }
   }, [tasks]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((curr) => (curr === msg ? null : curr));
-    }, 2800);
-  };
+  // Initial fetch from same-origin Express + PostgreSQL API + real-time SSE listener
+  useEffect(() => {
+    let cancelled = false;
+    let eventSource: EventSource | null = null;
+
+    const connectSync = async () => {
+      try {
+        const res = await fetch('/api/tasks', { cache: 'no-store' });
+        if (!res.ok) throw new Error('API unavailable');
+        const data = (await res.json()) as { states: ServerTaskState[] };
+        if (cancelled) return;
+
+        if (Array.isArray(data.states)) {
+          setTasks(mergeServerStates(data.states));
+        }
+        setSyncStatus('live');
+
+        // Subscribe to real-time SSE updates from teammates
+        eventSource = new EventSource('/api/events');
+        eventSource.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            if (payload.type === 'task_updated' && payload.state) {
+              const s = payload.state as ServerTaskState;
+              setTasks((prev) =>
+                prev.map((t) =>
+                  t.id === s.taskId
+                    ? { ...t, assignee: s.assignee, status: s.status }
+                    : t
+                )
+              );
+            } else if (payload.type === 'full_sync' && Array.isArray(payload.states)) {
+              setTasks(mergeServerStates(payload.states));
+            }
+          } catch {
+            // ignore malformed heartbeat/message
+          }
+        };
+        eventSource.onerror = () => {
+          // EventSource auto-reconnects; keep status informative
+          if (!cancelled) {
+            setSyncStatus('connecting');
+          }
+        };
+        eventSource.onopen = () => {
+          if (!cancelled) {
+            setSyncStatus('live');
+          }
+        };
+      } catch {
+        if (!cancelled) {
+          setSyncStatus('local');
+        }
+      }
+    };
+
+    connectSync();
+
+    return () => {
+      cancelled = true;
+      eventSource?.close();
+    };
+  }, []);
+
+  const persistTaskChange = useCallback(
+    async (taskId: string, assignee: MemberId | null, status: TaskStatus) => {
+      try {
+        const res = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ assignee, status }),
+        });
+        if (res.ok) {
+          setSyncStatus('live');
+        }
+      } catch {
+        // Fallback already saved in localStorage
+      }
+    },
+    []
+  );
 
   const handleSelectTab = (tab: NavTab) => {
     setActiveTab(tab);
@@ -53,18 +162,23 @@ export const App: React.FC = () => {
   };
 
   const handleAssignTask = (taskId: string, memberId: MemberId | null) => {
+    const found = tasks.find((t) => t.id === taskId);
+    const nextStatus: TaskStatus = memberId === null ? 'todo' : found?.status ?? 'todo';
+
     setTasks((prev) =>
       prev.map((t) =>
         t.id === taskId
           ? {
               ...t,
               assignee: memberId,
-              status: memberId === null ? 'todo' : t.status,
+              status: nextStatus,
             }
           : t
       )
     );
-    const found = tasks.find((t) => t.id === taskId);
+
+    persistTaskChange(taskId, memberId, nextStatus);
+
     if (found) {
       showToast(
         memberId
@@ -75,25 +189,41 @@ export const App: React.FC = () => {
   };
 
   const handleStatusChange = (taskId: string, status: TaskStatus) => {
+    const found = tasks.find((t) => t.id === taskId);
+    const assignee = found?.assignee ?? null;
+
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
+    persistTaskChange(taskId, assignee, status);
   };
 
   const handleToggleTaskDone = (taskId: string) => {
+    const found = tasks.find((t) => t.id === taskId);
+    const nextStatus: TaskStatus = found?.status === 'done' ? 'todo' : 'done';
+    const assignee = found?.assignee ?? null;
+
     setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? { ...t, status: t.status === 'done' ? 'todo' : 'done' }
-          : t
-      )
+      prev.map((t) => (t.id === taskId ? { ...t, status: nextStatus } : t))
     );
+    persistTaskChange(taskId, assignee, nextStatus);
   };
 
-  const handleResetDemo = () => {
+  const handleResetDemo = async () => {
     setTasks(INITIAL_TASKS);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // ignore
+    }
+    try {
+      const res = await fetch('/api/tasks/reset', { method: 'POST' });
+      if (res.ok) {
+        const data = (await res.json()) as { states: ServerTaskState[] };
+        if (Array.isArray(data.states)) {
+          setTasks(mergeServerStates(data.states));
+        }
+      }
+    } catch {
+      // Local fallback already reset
     }
     showToast('Demo data restored to initial ATDS project state.');
   };
@@ -120,6 +250,7 @@ export const App: React.FC = () => {
         onSelectTab={handleSelectTab}
         tasks={tasks}
         onResetDemo={handleResetDemo}
+        syncStatus={syncStatus}
       />
 
       <main className="flex-1">
@@ -168,8 +299,10 @@ export const App: React.FC = () => {
               {COURSE_META.courseTitle} — {COURSE_META.university}
             </p>
             <p className="text-xs text-[#5B636E]">
-              Instructor: {COURSE_META.instructor} · Methodology: {COURSE_META.methodology} ·
-              All workspace changes are saved automatically in your browser.
+              Instructor: {COURSE_META.instructor} · Methodology: {COURSE_META.methodology} ·{' '}
+              {syncStatus === 'live'
+                ? 'Real-time team sync active (PostgreSQL).'
+                : 'Changes saved automatically in your browser.'}
             </p>
           </div>
           <button
