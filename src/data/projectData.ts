@@ -19,7 +19,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'S1',
     name: 'Rayi Aqli Gemilang',
-    role: 'Group Rep · Business & Data',
+    role: 'Group Representative',
     initials: 'RG',
     accentHex: '#1B4DFF',
     softBgHex: '#E9EFFF',
@@ -28,7 +28,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'S2',
     name: 'Haris Mustabašić',
-    role: 'Data Engineer & EDA',
+    role: 'Group Member',
     initials: 'HM',
     accentHex: '#1F6E4A',
     softBgHex: '#E6F4ED',
@@ -37,7 +37,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'S3',
     name: 'Danagul Oskeleng',
-    role: 'ML Modeling & Validation',
+    role: 'Group Member',
     initials: 'DO',
     accentHex: '#D9381E',
     softBgHex: '#FCEBE8',
@@ -46,7 +46,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'S4',
     name: 'Ahmed Radmilović',
-    role: 'Decision Analytics & Report',
+    role: 'Group Member',
     initials: 'AR',
     accentHex: '#B45309',
     softBgHex: '#FDF2E3',
