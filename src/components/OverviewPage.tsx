@@ -74,9 +74,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4A525D]">
-            End-to-end work tracker structured directly around the IBU CRISP-DM guidelines—from
-            real-world dataset selection and statistical assumption testing to Expected Value
-            business solutions, the 3,000–5,000 word Project Report, and the Dec 27 defense.
+            Approved case:{' '}
+            <strong className="text-[#14191F]">{COURSE_META.selectedCase}</strong> — optimizing
+            daily store-SKU production across 19,321 transactions to recover ₹1.03M in unsold
+            bakery waste, tracked from tomorrow’s Dec 9 pitch through the Dec 27 final defense.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -154,7 +155,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               id="timeline-heading"
               className="font-display mt-1 text-2xl font-bold text-[#14191F] sm:text-3xl"
             >
-              Project Timeline (W2 – W5)
+              Project Timeline (9 Dec – W5)
             </h2>
           </div>
           <p className="text-xs font-medium text-[#5B636E]">
@@ -169,9 +170,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           <div className="pointer-events-none absolute top-1/2 left-10 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-[#14191F] bg-[#FFFDF9]" />
           <div className="pointer-events-none absolute top-1/2 right-10 h-3 w-3 -translate-y-1/2 rounded-full bg-[#14191F]" />
 
-          <div className="grid grid-cols-4 gap-5">
+          <div className="grid grid-cols-5 gap-4">
             {WEEKS.map((week, idx) => {
-              const isAbove = idx % 2 === 0; // W2, W4 above; W3, W5 below
+              const isAbove = idx % 2 === 0; // DEC9, W3, W5 above; W2, W4 below
               const weekTasks = tasks.filter((t) => t.weekId === week.id);
               const weekDone = weekTasks.filter((t) => t.status === 'done').length;
               const weekPool = weekTasks.filter((t) => t.assignee === null).length;
@@ -201,15 +202,15 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                             className="font-mono-code rounded-[4px] px-2 py-0.5 text-xs font-bold text-white"
                             style={{ backgroundColor: week.accentColor }}
                           >
-                            {week.id}
+                            {week.label}
                           </span>
                           <span className="font-mono-code flex items-center gap-1 text-[11px] font-medium text-[#5B636E]">
                             <Calendar className="h-3 w-3" />
                             {week.dateRange}
                           </span>
                         </div>
-                        <h3 className="font-display mt-2.5 text-[15px] leading-snug font-bold text-[#14191F] group-hover:text-[#1B4DFF]">
-                          {week.id}: {week.title}
+                        <h3 className="font-display mt-2.5 text-[14px] leading-snug font-bold text-[#14191F] group-hover:text-[#1B4DFF]">
+                          {week.title}
                         </h3>
                         <div className="mt-3 flex items-center justify-between border-t border-[#EFEAE0] pt-2.5 text-[11px]">
                           <span className="font-mono-code text-[#5B636E]">
@@ -246,10 +247,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     <button
                       onClick={() => scrollToBreakdown(week.id)}
                       aria-label={`Scroll to ${week.label} breakdown`}
-                      className="font-mono-code relative z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#14191F] bg-[#FFFDF9] text-xs font-bold text-[#14191F] transition-transform hover:scale-110"
+                      className="font-mono-code relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#14191F] bg-[#FFFDF9] text-[10px] font-bold text-[#14191F] transition-transform hover:scale-110"
                       style={{ boxShadow: `0 0 0 4px #FFFDF9, 0 0 0 6px ${week.accentColor}40` }}
                     >
-                      {week.id}
+                      {week.id === 'DEC9' ? '9D' : week.id}
                     </button>
                   </div>
 
@@ -273,15 +274,15 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                             className="font-mono-code rounded-[4px] px-2 py-0.5 text-xs font-bold text-white"
                             style={{ backgroundColor: week.accentColor }}
                           >
-                            {week.id}
+                            {week.label}
                           </span>
                           <span className="font-mono-code flex items-center gap-1 text-[11px] font-medium text-[#5B636E]">
                             <Calendar className="h-3 w-3" />
                             {week.dateRange}
                           </span>
                         </div>
-                        <h3 className="font-display mt-2.5 text-[15px] leading-snug font-bold text-[#14191F] group-hover:text-[#1B4DFF]">
-                          {week.id}: {week.title}
+                        <h3 className="font-display mt-2.5 text-[14px] leading-snug font-bold text-[#14191F] group-hover:text-[#1B4DFF]">
+                          {week.title}
                         </h3>
                         <div className="mt-3 flex items-center justify-between border-t border-[#EFEAE0] pt-2.5 text-[11px]">
                           <span className="font-mono-code text-[#5B636E]">
@@ -400,12 +401,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 <div
                   className="font-mono-code absolute top-6 left-0 hidden h-14 w-14 flex-col items-center justify-center rounded-[6px] border-2 border-[#14191F] bg-[#FFFDF9] shadow-[3px_3px_0px_#14191F] md:flex"
                 >
-                  <span className="text-[10px] font-semibold text-[#5B636E]">WEEK</span>
+                  <span className="text-[9px] font-semibold text-[#5B636E]">
+                    {week.id === 'DEC9' ? 'PITCH' : 'PHASE'}
+                  </span>
                   <span
-                    className="text-lg leading-none font-bold"
+                    className="text-base leading-none font-bold"
                     style={{ color: week.accentColor }}
                   >
-                    0{idx + 2}
+                    {week.id === 'DEC9' ? '9D' : `0${idx + 1}`}
                   </span>
                 </div>
 

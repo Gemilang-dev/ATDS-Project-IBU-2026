@@ -1,4 +1,4 @@
-export type WeekId = 'W2' | 'W3' | 'W4' | 'W5';
+export type WeekId = 'DEC9' | 'W2' | 'W3' | 'W4' | 'W5';
 export type NavTab = 'overview' | WeekId;
 export type MemberId = 'S1' | 'S2' | 'S3' | 'S4';
 export type TaskStatus = 'todo' | 'in_progress' | 'done';

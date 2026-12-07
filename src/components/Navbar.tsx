@@ -14,6 +14,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; shortLabel: string }[] = [
   { id: 'overview', label: 'Overview', shortLabel: 'Home' },
+  { id: 'DEC9', label: '9 Dec', shortLabel: '9 Dec' },
   { id: 'W2', label: 'Week 2', shortLabel: 'W2' },
   { id: 'W3', label: 'Week 3', shortLabel: 'W3' },
   { id: 'W4', label: 'Week 4', shortLabel: 'W4' },

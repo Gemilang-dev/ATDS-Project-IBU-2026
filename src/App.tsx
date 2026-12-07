@@ -9,7 +9,7 @@ import { WeeklyWorkspace } from './components/WeeklyWorkspace';
 import { SpinWheelModal } from './components/SpinWheelModal';
 import { TaskDetailModal } from './components/TaskDetailModal';
 
-const STORAGE_KEY = 'atds_ibu_2026_tracker_tasks_v1';
+const STORAGE_KEY = 'atds_ibu_2026_tracker_tasks_v2_bakery';
 
 interface ServerTaskState {
   taskId: string;

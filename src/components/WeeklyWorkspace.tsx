@@ -217,7 +217,7 @@ export const WeeklyWorkspace: React.FC<WeeklyWorkspaceProps> = ({
             </div>
 
             <h1 className="font-display mt-2.5 text-3xl font-bold tracking-tight text-[#14191F] sm:text-4xl">
-              {week.id} - Job List
+              {week.id === 'DEC9' ? '9 Dec — Presentation Slide Split' : `${week.label} — Job List`}
             </h1>
             <p className="mt-1 text-sm font-medium text-[#4A525D]">{week.title}</p>
           </div>
