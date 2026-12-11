@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   CircleDot,
   Circle,
+  PlayCircle,
+  ExternalLink,
 } from 'lucide-react';
 import { Task, TaskStatus } from '../types';
 
@@ -144,6 +146,41 @@ export const TaskCard: React.FC<TaskCardProps> = ({
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#4A525D]">
             {task.summary}
           </p>
+        )}
+
+        {/* Quick YouTube Tutorial Button */}
+        {task.videoResources && task.videoResources.length > 0 && (
+          <div className="mt-2.5 flex items-center gap-1.5">
+            <a
+              href={task.videoResources[0].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              title={task.videoResources[0].title}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-[#F3A89B] bg-[#FCEBE8] px-2.5 py-1.5 text-[11px] font-bold text-[#B42318] transition-colors hover:border-[#D9381E] hover:bg-[#D9381E] hover:text-white"
+            >
+              <PlayCircle className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                YouTube Tutorial{task.videoResources.length > 1 ? ` (${task.videoResources.length})` : ''}
+              </span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </a>
+            {task.videoResources.length > 1 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onInspect(task);
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                title="Lihat semua video tutorial & panduan langkah"
+                className="rounded-[6px] border border-[#D9D2C5] bg-[#F7F5F0] px-2 py-1.5 text-[10px] font-bold text-[#4A525D] transition-colors hover:border-[#14191F] hover:text-[#14191F]"
+              >
+                All
+              </button>
+            )}
+          </div>
         )}
 
         {/* Status Toggles (Only when assigned in member column) */}

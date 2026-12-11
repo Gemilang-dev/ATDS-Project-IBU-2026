@@ -15,10 +15,11 @@ const DATABASE_URL = process.env.DATABASE_URL || '';
 const VALID_MEMBERS = new Set(['S1', 'S2', 'S3', 'S4']);
 const VALID_STATUSES = new Set(['todo', 'in_progress', 'done']);
 
-// Initial state matching src/data/projectData.ts (all 10 Dec 9 slides start in Log Task for team split)
+// Initial state matching src/data/projectData.ts (Phase 1 Dec 9 approved; W3–W5 tasks start in Log Task for 4-person parallel split)
 const INITIAL_TASK_STATES = [
   { task_id: 'w2-t1', assignee: 'S1', status: 'done' },
-  { task_id: 'w2-t2', assignee: 'S1', status: 'in_progress' },
+  { task_id: 'w2-t2', assignee: 'S1', status: 'done' },
+  { task_id: 'w2-t3', assignee: 'S1', status: 'done' },
 ];
 
 // PostgreSQL Pool (or in-memory fallback when DATABASE_URL is omitted locally)

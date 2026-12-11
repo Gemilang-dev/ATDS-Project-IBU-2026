@@ -4,8 +4,10 @@ import {
   X,
   CheckSquare,
   Clock,
+  ExternalLink,
   Layers,
   ListChecks,
+  PlayCircle,
   User,
 } from 'lucide-react';
 import { Task } from '../types';
@@ -107,6 +109,40 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ task, onClose 
                 </h4>
                 <p className="mt-2 text-sm leading-relaxed text-[#252B33]">{task.summary}</p>
               </div>
+
+              {task.videoResources && task.videoResources.length > 0 && (
+                <div className="rounded-[8px] border border-[#F3A89B] bg-[#FCEBE8]/55 p-4">
+                  <h4 className="font-mono-code flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#B42318] uppercase">
+                    <PlayCircle className="h-4 w-4" />
+                    YouTube Tutorial Examples (Watch Before Starting)
+                  </h4>
+                  <div className="mt-2.5 space-y-2">
+                    {task.videoResources.map((video, i) => (
+                      <a
+                        key={i}
+                        href={video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-start justify-between gap-3 rounded-[6px] border border-[#E7C6BF] bg-[#FFFDF9] p-3 transition-all hover:border-[#D9381E] hover:shadow-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 text-sm font-bold text-[#14191F] group-hover:text-[#D9381E]">
+                            <PlayCircle className="h-4 w-4 shrink-0 text-[#D9381E]" />
+                            <span className="truncate">{video.title}</span>
+                          </div>
+                          <p className="font-mono-code mt-0.5 text-[11px] font-semibold text-[#5B636E]">
+                            Channel: {video.channel}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#4A525D]">
+                            {video.note}
+                          </p>
+                        </div>
+                        <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-[#5B636E] group-hover:text-[#D9381E]" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div>
                 <h4 className="font-mono-code flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#1B4DFF] uppercase">

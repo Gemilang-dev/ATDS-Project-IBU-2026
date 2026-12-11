@@ -74,10 +74,13 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4A525D]">
-            Approved case:{' '}
-            <strong className="text-[#14191F]">{COURSE_META.selectedCase}</strong> — optimizing
-            daily store-SKU production across 19,321 transactions to recover ₹1.03M in unsold
-            bakery waste, tracked from tomorrow’s Dec 9 pitch through the Dec 27 final defense.
+            Phase 1 Approved:{' '}
+            <strong className="text-[#14191F]">{COURSE_META.selectedCase}</strong> — focusing on{' '}
+            <strong className="text-[#14191F]">1 store</strong> with a{' '}
+            <strong className="text-[#14191F]">80% / 10% / 10% random split</strong> and{' '}
+            <strong className="text-[#14191F]">Multiple Linear Regression in JASP</strong> to cut
+            perishable bakery waste (30.0% audited chain baseline; ₹883K cost), tracked from the
+            Mon Dec 14 sprint through the Dec 27 final defense.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">

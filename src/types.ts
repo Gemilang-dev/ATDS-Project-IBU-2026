@@ -14,6 +14,13 @@ export interface TeamMember {
   borderHex: string;
 }
 
+export interface VideoResource {
+  title: string;
+  channel: string;
+  url: string;
+  note: string;
+}
+
 export interface Task {
   id: string;
   weekId: WeekId;
@@ -26,6 +33,7 @@ export interface Task {
   summary: string;
   steps: string[];
   deliverables: string[];
+  videoResources?: VideoResource[];
   assignee: MemberId | null;
   status: TaskStatus;
 }
