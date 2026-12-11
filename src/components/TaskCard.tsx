@@ -174,7 +174,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
                   onInspect(task);
                 }}
                 onPointerDown={(e) => e.stopPropagation()}
-                title="Lihat semua video tutorial & panduan langkah"
+                title="View all tutorial videos & step-by-step guide"
                 className="rounded-[6px] border border-[#D9D2C5] bg-[#F7F5F0] px-2 py-1.5 text-[10px] font-bold text-[#4A525D] transition-colors hover:border-[#14191F] hover:text-[#14191F]"
               >
                 All
